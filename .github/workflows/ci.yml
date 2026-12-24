@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Installs Lean, downloads the compiled Mathlib, checks that every file is imported by
+      # AxiomaticGeometry.lean, and runs `lake build`.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          mk_all-check: true

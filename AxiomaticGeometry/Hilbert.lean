@@ -1,7 +1,12 @@
 -- Hilbert's Axioms Formalized
-import data.real.basic tactic
-noncomputable theory
-open_locale classical
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Set
+
+@[expose] public noncomputable section
+
+namespace Hilbert
 
 /- Hilbert uses three undefined types: Points, Lines and Planes.
 
@@ -9,31 +14,32 @@ open_locale classical
    Constants.  We do not define Planes since here, we restrict our attention to
    planar geometry, ignoring solid geometry.-/
 
-constant Point : Type
+axiom Point : Type
 
 /- A Segment is constructed by specifying two points. The subscripts
    are written as \1 and \2. -/
 
-structure Segment: Type := (p₁ p₂ : Point)
+structure Segment : Type where
+  (p₁ p₂ : Point)
 
 
 /- This is the Betweenness relation.  It says the Point "y" is in
    between Point "x" and "z".-/
 
-constant B (x y z : Point) : Prop
+axiom B (x y z : Point) : Prop
 
 /- Polymorphism ⇒ make it work for multiple types at the same time.  For every
    type A, we assume there is a congruence relation C.  Here, "A" is an implicit
    argument. Lean will figure it out by reading the type signatures of other
    arguments.  In other languages this is called over-loading.-/
 
-constant C {A : Type} : A → A → Prop
+axiom C {A : Type} : A → A → Prop
 
-/- We define our own operators here. \equiv is used to denote
-   equivalence/congruence.  \cdot is used for making Segments.-/
+/- We define our own operators here. \cong is used to denote
+   congruence.  \cdot is used for making Segments.-/
 
-local infix ` ≃ `:55 := C
-local infix  `⬝`: 56 := Segment.mk
+local infix:55 " ≅ " => C
+local infix:56 " ⬝ " => Segment.mk
 
 
 /- # I. Incidence Axioms
@@ -48,14 +54,14 @@ local infix  `⬝`: 56 := Segment.mk
    efficient to directly define Line as a structure that requires two
    distint Points. -/
 
-structure Line : Type :=
-(p₁ p₂ : Point)
-(ne : p₁ ≠ p₂)
+structure Line : Type where
+  (p₁ p₂ : Point)
+  (ne : p₁ ≠ p₂)
 
 /- There are two "lies-on" relations.  We specify lies_on_line here as
    a constant.  lies_on_segment is defined later.-/
 
-constant lies_on_line (p : Point) (l : Line) : Prop
+axiom lies_on_line (p : Point) (l : Line) : Prop
 
 /- I.1, I.2 is implicit in the following axiom. -/
 axiom line_exists (p₁ p₂ : Point) (ne : p₁ ≠ p₂) (l : Line) :
@@ -66,12 +72,12 @@ axiom line_exists (p₁ p₂ : Point) (ne : p₁ ≠ p₂) (l : Line) :
 -- This axiom is implicit in the definition of Line as a structure.
 -- We do not need to formalize this separately.
 -- I.3 (part 2)
-axiom no_line_on_three_points: ∃ (a b c : Point), ¬ ∃ (l : Line),
+axiom no_line_on_three_points : ∃ (a b c : Point), ¬ ∃ (l : Line),
   (lies_on_line a l) ∧ (lies_on_line b l) ∧ (lies_on_line c l)
 
 -- A Ray is constructed by specifying two Points.
-structure Ray : Type :=
-(base ext : Point)
+structure Ray : Type where
+  (base ext : Point)
 
 -- For each Ray, we can define a corresponding Line.
 def line_of_ray (r : Ray) (ne : r.base ≠ r.ext) : Line :=
@@ -80,8 +86,8 @@ def line_of_ray (r : Ray) (ne : r.base ≠ r.ext) : Line :=
 
 -- An Angle is constructed by specifying three Points.
 -- Angle ⟨a, b, c, _, _⟩ reperesents the angle ∠abc.
-structure Angle : Type :=
-(ext₁ base ext₂ : Point)
+structure Angle : Type where
+  (ext₁ base ext₂ : Point)
 
 
 -- For each Angle, we can define two corresponding Rays.
@@ -90,28 +96,27 @@ def rays_of_angle (α : Angle) : Ray × Ray :=
 
 
 -- A Triangle is constructed by specifying three Points.
-structure Triangle : Type :=
-(p₁ p₂ p₃ : Point)
+structure Triangle : Type where
+  (p₁ p₂ p₃ : Point)
 
 
 -- For every Triangle, we get three Segments (its sides).
-def sides_of_triangle (t : Triangle) : vector Segment 3 :=
-  ⟨[t.p₁⬝t.p₂, t.p₂⬝t.p₃, t.p₁⬝t.p₃], rfl⟩
+def sides_of_triangle (t : Triangle) : Vector Segment 3 :=
+  #v[t.p₁⬝t.p₂, t.p₂⬝t.p₃, t.p₁⬝t.p₃]
 
 -- For every Triangle, we can define get three Segment Angles.
-def angles_of_triangle (t : Triangle) : vector Angle 3 :=
-⟨[⟨t.p₂, t.p₁, t.p₃⟩, ⟨t.p₁, t.p₂, t.p₃⟩, ⟨t.p₂, t.p₃, t.p₁⟩], rfl⟩
--- Note that elements of a vector v can be accessed as v.nth 0 etc.
--- Also note that if a vector has lenth n, then asking for element m
--- where m ≥ n returns element (m mod n)
+def angles_of_triangle (t : Triangle) : Vector Angle 3 :=
+  #v[⟨t.p₂, t.p₁, t.p₃⟩, ⟨t.p₁, t.p₂, t.p₃⟩, ⟨t.p₂, t.p₃, t.p₁⟩]
+-- Note that elements of a vector v can be accessed as v[0] etc.
+-- Lean checks that the index is less than the length of the vector.
 
 
 def equilateral (abc : Triangle) : Prop :=
-  let sides := sides_of_triangle abc in
-  let ab := sides.nth 0 in
-  let bc := sides.nth 1 in
-  let ac := sides.nth 2 in
-  ab ≃ bc ∧ bc ≃ ac
+  let sides := sides_of_triangle abc
+  let ab := sides[0]
+  let bc := sides[1]
+  let ac := sides[2]
+  ab ≅ bc ∧ bc ≅ ac
 
 -- # II. Order Axioms
 ---------------------
@@ -125,18 +130,18 @@ def collinear_points (a b c : Point) : Prop :=
    (II.1).  -/
 
 -- II.1 (part 1)
-@[symm] axiom B_symm (a b c : Point) : B a b c → B c b a
+axiom B_symm (a b c : Point) : B a b c → B c b a
 -- II.1 (part 2)
-axiom B_implies_collinear (a b c : Point): B a b c → collinear_points a b c
+axiom B_implies_collinear (a b c : Point) : B a b c → collinear_points a b c
 
 -- II.2
-axiom line_continuity (a c : Point) (ne : a ≠ c):
-  let l : Line := ⟨a, c, ne⟩ in
+axiom line_continuity (a c : Point) (ne : a ≠ c) :
+  let l : Line := ⟨a, c, ne⟩
   ∃ (b : Point), lies_on_line b l ∧ B a b c
 
 -- II.3
-axiom max_one_between (a b c : Point):
-  collinear_points a b c →  xor (B a b c) (xor (B a c b) (B c a b))
+axiom max_one_between (a b c : Point) :
+  collinear_points a b c →  Xor (B a b c) (Xor (B a c b) (B c a b))
 
 -- ## Helpful definitions
 -------------------------
@@ -154,7 +159,7 @@ def intersect_line (l₁ l₂ : Line) : Prop :=
   ∃ x : Point, lies_on_line x l₁ ∧ lies_on_line x l₂
 
 -- Criterion for a Segment intersecting with a Line.
-def intersect_line_segment (l: Line) (s : Segment) (ne : s.p₁ ≠ s.p₂) : Prop :=
+def intersect_line_segment (l : Line) (s : Segment) (ne : s.p₁ ≠ s.p₂) : Prop :=
   ∃ x : Point, lies_on_line x l ∧ lies_on_segment x s ne
 
 -- Condition for a Segment to be a part of a given Line.
@@ -171,8 +176,9 @@ def parallel_lines (l₁ l₂ : Line) : Prop :=
   ¬∃ (a : Point), lies_on_line a l₁ ∧ lies_on_line a l₂
 
 -- Condition for two Points to lie on the same side of a Line.
+open scoped Classical in
 def lie_on_same_side (a b : Point) (l : Line) : Prop :=
-  decidable.by_cases (λ eq : a = b, true) (λ ne, ¬ intersect_line_segment l (a⬝b) ne)
+  if h : a = b then True else ¬ intersect_line_segment l (a⬝b) h
 
 -- Condition for two Points to lie on opposite sides of a Line.
 def lie_on_opposite_sides (a b : Point) (l : Line) : Prop :=
@@ -185,11 +191,12 @@ def side_of_line (l : Line) (marker : Point) (x : Point) : Prop :=
 
 -- Define a particular side of a Point `p` on a Line `⟨p, marker, ne⟩`
 -- (using a Point `marker` to mark our choice of side).
-def side_of_point (p marker : Point) (ne : p ≠ marker) : set Point :=
+def side_of_point (p marker : Point) (_ne : p ≠ marker) : Set Point :=
   {x : Point | B p marker x ∨ B p x marker}
 
 -- Interior points of an Angle
-def is_in_interior_of_angle (α : Angle) (p : Point) (ne1 : α.base ≠ α.ext₁) (ne2 : α.base ≠ α.ext₂) : Prop :=
+def is_in_interior_of_angle (α : Angle) (p : Point)
+    (ne1 : α.base ≠ α.ext₁) (ne2 : α.base ≠ α.ext₂) : Prop :=
     side_of_line ⟨α.base, α.ext₁, ne1⟩ α.ext₂ p
   ∧ side_of_line ⟨α.base, α.ext₂, ne2⟩ α.ext₁ p
 
@@ -209,28 +216,26 @@ axiom pasch (a b c : Point) (l : Line) (ne_ab : a ≠ b) (ne_bc : b ≠ c) (ne_a
 ---------------------------
 -- III.1 Part 1 This says that we can extend a given Segment `a⬝b` in
 -- only two ways: one for each side of `p`.
-constant segment_copy {a b p marker : Point} : a ≠ b → p ≠ marker → Point
+axiom segment_copy {a b p marker : Point} : a ≠ b → p ≠ marker → Point
 
 axiom segment_copy' (a b p marker : Point) (ne_a_b : a ≠ b) (ne_p_mark : p ≠ marker) :
-  let q : Point :=  segment_copy ne_a_b ne_p_mark in
-  let pm : Line := ⟨p, marker, ne_p_mark⟩ in
-    lies_on_line q pm ∧ a⬝b ≃ p⬝q
+  let q : Point :=  segment_copy ne_a_b ne_p_mark
+  let pm : Line := ⟨p, marker, ne_p_mark⟩
+  lies_on_line q pm ∧ a⬝b ≅ p⬝q
 
 -- III.1 Part 2
-@[symm] axiom C_segment_symm {s₁ s₂ : Segment} : s₁ ≃ s₂ → s₂ ≃ s₁
-axiom segment_swap {x y : Point} : x⬝y ≃ y⬝x
+@[symm] axiom C_segment_symm {s₁ s₂ : Segment} : s₁ ≅ s₂ → s₂ ≅ s₁
+axiom segment_swap {x y : Point} : x⬝y ≅ y⬝x
 
 
 -- III.2
-@[trans] axiom C_segment_trans {u v w x y z : Point} : (u⬝v ≃ z⬝w) → (u⬝v ≃ x⬝y) → z⬝w ≃ x⬝y
+axiom C_segment_trans {u v w x y z : Point} : (u⬝v ≅ z⬝w) → (u⬝v ≅ x⬝y) → z⬝w ≅ x⬝y
 
 
 -- Congruence of segments is reflexive
-@[refl] lemma C_segment_refl (a b : Point) : a⬝b ≃ a⬝b :=
-begin
-  transitivity,
-  repeat {apply segment_swap},
-end
+lemma C_segment_refl (a b : Point) : a⬝b ≅ a⬝b := by
+  apply C_segment_trans
+  repeat apply segment_swap
 
 
 
@@ -239,90 +244,81 @@ axiom C_segment_add_trans (a b c a' b' c' : Point)
   (ne_ab : a ≠ b) (ne_bc : b ≠ c) (ne_a'b' : a' ≠ b') (ne_b'c' : b' ≠ c') :
      segments_hinge (a⬝b) (b⬝c) ne_ab ne_bc
   → segments_hinge (a'⬝b') (b'⬝c') ne_a'b' ne_b'c'
-  → a⬝b ≃ a'⬝b'
-  → b⬝c ≃ b'⬝c'
-  → a⬝c ≃ a'⬝c'
+  → a⬝b ≅ a'⬝b'
+  → b⬝c ≅ b'⬝c'
+  → a⬝c ≅ a'⬝c'
 
 
 -- III.4 This axiom says that a given angle can be copied over to a
 -- new location (the point base) in a unique manner (unique as long as
 -- we keep track of which side of the Line `⟨base, p1⟩` we are on).
 -- We keep track of the side using `marker`.
-constant angle_copy (α : Angle) (base p1 marker : Point) : Point
+axiom angle_copy (α : Angle) (base p1 marker : Point) : Point
 
-axiom angle_copy' (α : Angle) (base p1 marker : Point) (ne1 : base ≠ p1) :
-  let p2 : Point := angle_copy α base p1 marker in
-  let α' : Angle := ⟨p1, base, p2⟩ in
-  decidable.by_cases
-  α ≃ α' ∧ ∀ x : Point, is_in_interior_of_angle α' x ne1
+-- Lean 4 port: the Lean 3 version of this axiom was unfinished and did not type-check:
+--   decidable.by_cases
+--   α ≃ α' ∧ ∀ x : Point, is_in_interior_of_angle α' x ne1
+-- We state only the first half, which did make sense.
+-- TODO: say which side of the Line `⟨base, p1⟩` the new Point is on, using `marker`.
+axiom angle_copy' (α : Angle) (base p1 marker : Point) (_ne1 : base ≠ p1) :
+  let p2 : Point := angle_copy α base p1 marker
+  let α' : Angle := ⟨p1, base, p2⟩
+  α ≅ α'
 
 
 -- III.5 (wikipedia)
-@[trans] axiom C_angle_trans (α β γ : Angle) : α ≃ β → α ≃ γ → β ≃ γ
-@[symm] axiom angle_symm (a b c : Point) : (⟨a, b, c⟩ : Angle) ≃ ⟨c, b, a⟩
+axiom C_angle_trans (α β γ : Angle) : α ≅ β → α ≅ γ → β ≅ γ
+axiom angle_symm (a b c : Point) : (⟨a, b, c⟩ : Angle) ≅ ⟨c, b, a⟩
 
 
 --- III.5 (from Paper) / III.6 (from wikipedia)
 axiom congruent_triangle_SAS (a b c x y z : Point) :
-  let abc : Triangle := ⟨a, b, c⟩ in
-  let xyz : Triangle := ⟨x, y, z⟩ in
-  let ang_abc := angles_of_triangle abc in
-  let ang_xyz := angles_of_triangle xyz in
-     a⬝b ≃ x⬝y
-  → a⬝c ≃ x⬝z
-  → ang_abc.nth 0 ≃ ang_xyz.nth 0
-  → ang_abc.nth 1 ≃ ang_xyz.nth 1 ∧ ang_abc.nth 2 ≃ ang_xyz.nth 2
+  let abc : Triangle := ⟨a, b, c⟩
+  let xyz : Triangle := ⟨x, y, z⟩
+  let ang_abc := angles_of_triangle abc
+  let ang_xyz := angles_of_triangle xyz
+  a⬝b ≅ x⬝y
+  → a⬝c ≅ x⬝z
+  → ang_abc[0] ≅ ang_xyz[0]
+  → ang_abc[1] ≅ ang_xyz[1] ∧ ang_abc[2] ≅ ang_xyz[2]
 
 
 -- Definition of Congruent Triangles. All sides must be congruent.
 def congruent_triangle (a b c x y z : Point) : Prop :=
-    a⬝b ≃ x⬝y
-  ∧ b⬝c ≃ y⬝z
-  ∧ a⬝c ≃ x⬝z
-  ∧ (⟨b, a, c⟩ : Angle) ≃ ⟨y, x, z⟩
-  ∧ (⟨a, b, c⟩ : Angle) ≃ ⟨x, y, z⟩
-  ∧ (⟨b, c, a⟩ : Angle) ≃ ⟨y, z, x⟩
+    a⬝b ≅ x⬝y
+  ∧ b⬝c ≅ y⬝z
+  ∧ a⬝c ≅ x⬝z
+  ∧ (⟨b, a, c⟩ : Angle) ≅ ⟨y, x, z⟩
+  ∧ (⟨a, b, c⟩ : Angle) ≅ ⟨x, y, z⟩
+  ∧ (⟨b, c, a⟩ : Angle) ≅ ⟨y, z, x⟩
 
 
 -- First theorem of congruence for triangles. If, for the two
 -- triangles ABC and A′B′C′, the congruences AB≡A′B′, AC≡A′C′, ∠A≡∠A′
 -- hold, then the two triangles are congruent to each other.
 lemma first_congruence (a b c x y z : Point) :
-     a⬝b ≃ x⬝y
-  → a⬝c ≃ x⬝z
-  → (⟨b, a, c⟩ : Angle) ≃ ⟨y, x, z⟩
-  → congruent_triangle a b c x y z :=
-begin
-  intros,
-  unfold congruent_triangle,
-  intros,
-  have ne_b_c : b ≠ c, sorry,
-  have ne_y_z : y ≠ z, sorry,
-  set bc : Line := ⟨b, c, ne_b_c⟩,
-  set yz : Line := ⟨y, z, ne_y_z⟩,
-  have b_on_bc : lies_on_line b bc, sorry,
-  have c_on_bc : lies_on_line c bc, sorry,
-  have y_on_yz : lies_on_line y yz, sorry,
+     a⬝b ≅ x⬝y
+  → a⬝c ≅ x⬝z
+  → (⟨b, a, c⟩ : Angle) ≅ ⟨y, x, z⟩
+  → congruent_triangle a b c x y z := by
+  intro a_1 a_2 a_3
+  unfold congruent_triangle
+  have ne_b_c : b ≠ c := sorry
+  have ne_y_z : y ≠ z := sorry
+  set bc : Line := ⟨b, c, ne_b_c⟩
+  set yz : Line := ⟨y, z, ne_y_z⟩
+  have b_on_bc : lies_on_line b bc := sorry
+  have c_on_bc : lies_on_line c bc := sorry
+  have y_on_yz : lies_on_line y yz := sorry
+  have SAS := congruent_triangle_SAS a b c x y z a_1 a_2 a_3
 
-  repeat {split}; try {assumption},
-    { by_contradiction,
-      have sc' := segment_copy' _ _ _ _ _ b_on_bc c_on_bc y_on_yz,
-      simp at sc',
-      set sc := segment_copy _ _ _ _ _ b_on_bc c_on_bc y_on_yz,
-      rcases sc' with ⟨h₁, h₂, h₃, h₄, h₅⟩,
-      set z₁ : Point := sc.1,
-      set z₂ : Point := sc.2,
-      have SAS := (congruent_triangle_SAS b a c y x z₁ _ h₃ _).1,
-      have h₆ : (⟨y, x, z⟩ : Angle) ≃ ⟨y, x, z₁⟩,
-        transitivity,
-        exact a_3,
-        assumption,
-      have angle_congruent := angle_congruent,
-    sorry},
-  have SAS := congruent_triangle_SAS a b c x y z a_1 a_2 a_3,
-    { exact SAS.1},
-    { exact SAS.2},
-end
+  refine ⟨a_1, ?_, a_2, a_3, SAS.1, SAS.2⟩
+  by_contra h
+  -- Lean 4 port: the steps that led up to this `sorry` in Lean 3 used older versions of
+  -- `segment_copy'` and `angle_copy'`, and no longer type-checked. The idea was to copy
+  -- `b⬝c` along `yz` to get a Point `z₁`, and then to compare the Angles `⟨y, x, z⟩` and
+  -- `⟨y, x, z₁⟩` using `congruent_triangle_SAS` and `C_angle_trans`.
+  sorry
 
 
 -- # IV. Parallel Axiom
@@ -330,10 +326,10 @@ end
 
 -- Euclid's parallel postulate. This axioms puts us in a Euclidean geometry
 -- and rules out Elliptical/Spherical/Hyperbolic geometry.
-constant mk_parallel (p : Point) (l : Line): ¬lies_on_line p l → Line
+axiom mk_parallel (p : Point) (l : Line) : ¬lies_on_line p l → Line
 
-axiom parallel_postulate (a : Point) (l : Line) (h: ¬lies_on_line a l):
-  let l' : Line := mk_parallel a l h in
+axiom parallel_postulate (a : Point) (l : Line) (h : ¬lies_on_line a l) :
+  let l' : Line := mk_parallel a l h
   parallel_lines l l' ∧ lies_on_line a l'
 
 -- # V. Angles
@@ -354,35 +350,35 @@ def supplementary_angles (α₁ α₂ : Angle)
 -- anywhere?
 -- VK : use *segment_copy*.
 
-def mk_supplementary_angle (α : Angle) (h: α.base ≠ α.ext₂): Angle :=
- let l : Line := Line.mk α.base α.ext₂ h in
- let bl : lies_on_line α.base l := (line_exists α.base α.ext₂ h).1 in
- let el : lies_on_line α.ext₂ l := (line_exists α.base α.ext₂ h).2 in
- let thing := segment_copy α.base α.ext₂ α.base l l bl el bl in
- let P : Point := thing.1 in
- ⟨α.ext₁, α.base, P⟩
+-- Lean 4 port: Lean 3 rejected this definition because it called an older version of
+-- `segment_copy`. We now call the current version. As before, nothing says on which side of
+-- `α.base` the new Point `P` lies.
+def mk_supplementary_angle (α : Angle) (h : α.base ≠ α.ext₂) : Angle :=
+  let P : Point := segment_copy h h
+  ⟨α.ext₁, α.base, P⟩
 
 lemma mk_supp_angle_condition (α : Angle) (h : α.base ≠ α.ext₂) :
-  (mk_supplementary_angle α h).base ≠ (mk_supplementary_angle α h).ext₁ :=
-begin
-  unfold mk_supplementary_angle,
-  simp,
+  (mk_supplementary_angle α h).base ≠ (mk_supplementary_angle α h).ext₁ := by
+  unfold mk_supplementary_angle
+  simp only
   sorry
-end
 
-lemma mk_supplementary_angle_is_supplementary (α : Angle) (h : α.base ≠ α.ext₁):
-  supplementary_angles α (mk_supplementary_angle α) h (mk_supp_angle_condition α) := sorry
+-- Lean 4 port: `mk_supplementary_angle` needs a proof of `α.base ≠ α.ext₂`. The Lean 3 versions
+-- of this lemma and of `is_right` left it out (so they did not type-check). We ask for it here.
+lemma mk_supplementary_angle_is_supplementary (α : Angle)
+  (h₁ : α.base ≠ α.ext₁) (h₂ : α.base ≠ α.ext₂) :
+  supplementary_angles α (mk_supplementary_angle α h₂) h₁ (mk_supp_angle_condition α h₂) := sorry
 
 -- This specifies a Predicate on the type Angle
-def is_right (α : Angle) : Prop := α ≃ mk_supplementary_angle α
+def is_right (α : Angle) (h : α.base ≠ α.ext₂) : Prop := α ≅ mk_supplementary_angle α h
 
 
-structure Circle: Type :=
-(center outer : Point)
+structure Circle : Type where
+  (center outer : Point)
 
 
 def radius_segment (c : Circle) : Segment := ⟨c.center, c.outer⟩
-def circumference (c : Circle) : set Point := {x : Point | radius_segment c ≃ ⟨c.center, x⟩}
+def circumference (c : Circle) : Set Point := {x : Point | radius_segment c ≅ ⟨c.center, x⟩}
 
 
 -- # Notion of Distance in Hilbert
@@ -394,7 +390,7 @@ def Measure : Type := Segment → ℝ
 axiom distance_nonzero (μ : Measure) (s : Segment) :
   s.p₁ ≠ s.p₂ ↔ μ s > 0
 axiom distance_congruent (μ : Measure) (s₁ s₂ : Segment) :
-  s₁ ≃ s₂ ↔ μ s₁ = μ s₂
+  s₁ ≅ s₂ ↔ μ s₁ = μ s₂
 axiom distance_between (μ : Measure) (a b c : Point) :
   B a b c → μ (a⬝b) + μ (b⬝c) = μ (a⬝c)
 
@@ -402,15 +398,11 @@ axiom distance_between (μ : Measure) (a b c : Point) :
 -- Theorems that can be proved in "Foundations of geometry" by Borsuk
 -- and Szmielew.
 theorem distance_scale (μ₁ μ₂ : Measure) (s : Segment) :
-  ∃ k : ℝ, k > 0 ∧ μ₁ s = k * μ₂ s :=
-begin
+  ∃ k : ℝ, k > 0 ∧ μ₁ s = k * μ₂ s := by
   sorry
-end
 
-theorem exists_measure (s : Segment) (x : ℝ) : ∃ (μ : Measure), μ s = x :=
-begin
+theorem exists_measure (s : Segment) (x : ℝ) : ∃ (μ : Measure), μ s = x := by
   sorry
-end
 
 
 
@@ -422,7 +414,7 @@ end
 -- https://www.math.ust.hk/~mabfchen/Math4221/Hilbert%20Axioms.pdf
 
 axiom Archimedes (s₁ s₂ : Segment) (μ : Measure) :
-  ∃ (n : nat) (q : Point), μ (s₁.p₁ ⬝ q) = n * μ s₂ ∧ B s₁.p₁ s₁.p₂ q
+  ∃ (n : ℕ) (q : Point), μ (s₁.p₁ ⬝ q) = n * μ s₂ ∧ B s₁.p₁ s₁.p₂ q
 
 -- Continuity axiom 2
 ---------------------
@@ -436,5 +428,7 @@ axiom Archimedes (s₁ s₂ : Segment) (μ : Measure) :
 -- This axiom talks about completeness in a way that we are unsure can
 -- be actually implemented.
 
--- axiom line_completeness (l : Line) (X : set Point) : ¬ ∃ l' : Line,
+-- axiom line_completeness (l : Line) (X : Set Point) : ¬ ∃ l' : Line,
 --   order_preserved X l l' ∧ cong_preserved X l l'
+
+end Hilbert

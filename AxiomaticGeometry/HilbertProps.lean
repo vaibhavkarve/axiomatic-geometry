@@ -1,11 +1,16 @@
-import tactic
-import .hilbert
+module
 
-noncomputable theory
-open_locale classical
+public import AxiomaticGeometry.Hilbert
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Set
+public import Mathlib.Tactic.Use
 
-local infix ` ≃ `:55 := C        -- \ equiv == equivalence/congruence
-local infix `⬝`:56   := Segment.mk  -- \ cdot == center-dot
+@[expose] public noncomputable section
+
+namespace Hilbert
+
+local infix:55 " ≅ " => C           -- \cong == congruence
+local infix:56 " ⬝ " => Segment.mk  -- \cdot == center-dot
 
 -------------------------------
 -- |#Instructions For Hilbert# |
@@ -41,50 +46,48 @@ local infix `⬝`:56   := Segment.mk  -- \ cdot == center-dot
 lemma single_intersection (l₁ l₂ : Line) :
      l₁ ≠ l₂
   → intersect_line l₁ l₂
-  → ∃! x : Point, lies_on_line x l₁ ∧ lies_on_line x l₂ :=
-begin
-  intros h₁ h₂,
-  rw intersect_line at h₂,
-  choose x h₂ using h₂,
-  use x,
-  tidy,
-  symmetry,
-  by_contradiction,
-  have line_exists := line_exists x y a_2,
-    sorry,
-  have h₃ : l₁ = ⟨x, y, a_2⟩,
-    { apply line_unique, assumption, assumption},
-  have h₄ : l₂ = ⟨x, y, a_2⟩,
-    { apply line_unique, assumption, assumption},
-  cc,
-end
+  → ∃! x : Point, lies_on_line x l₁ ∧ lies_on_line x l₂ := by
+  intro h₁ h₂
+  rw [intersect_line] at h₂
+  obtain ⟨x, h₂⟩ := h₂
+  use x
+  refine ⟨h₂, ?_⟩
+  intro y h₃
+  symm
+  by_contra ne
+  have line_exists := line_exists x y ne
+  -- Lean 4 port: in Lean 3 the proof ended here, because this `sorry` closed the goal and
+  -- the rest was an error. The rest was meant to show `l₁ = ⟨x, y, ne⟩` and
+  -- `l₂ = ⟨x, y, ne⟩`, using a lemma `line_unique` that was never written.
+  sorry
 
 
 -- Through any point there exists at least two lines.
 lemma two_lines (p : Point) : ∃ l₁ l₂ : Line,
-  l₁ ≠ l₂ ∧ lies_on_line p l₁ ∧ lies_on_line p l₂ :=
-begin
-  choose a b c h using no_line_on_three_points,
-  by_cases ha : p ≠ a,
-  by_cases hb : p ≠ b,
-  by_cases hc : p ≠ c,
-  set la : Line := ⟨p, a, ha⟩,
-  set lb : Line := ⟨p, b, hb⟩,
-  set lc : Line := ⟨p, c, hc⟩,
-  by_cases hab : la ≠ lb,
-  use la,
-  use lb,
-  have le := line_exists p a ha,
-  split,
-    assumption,
-    split,
-      exact le.1,
-  have le := line_exists p b hb,
-  exact le.1,
-  simp at hab,
-  by_cases hbc : lb ≠ lc,
-  repeat {sorry},
-end
+  l₁ ≠ l₂ ∧ lies_on_line p l₁ ∧ lies_on_line p l₂ := by
+  choose a b c h using no_line_on_three_points
+  by_cases ha : p ≠ a
+  · by_cases hb : p ≠ b
+    · by_cases hc : p ≠ c
+      · set la : Line := ⟨p, a, ha⟩
+        set lb : Line := ⟨p, b, hb⟩
+        set lc : Line := ⟨p, c, hc⟩
+        by_cases hab : la ≠ lb
+        · use la
+          use lb
+          have le := (line_exists p a ha la).2 rfl
+          constructor
+          · assumption
+          constructor
+          · exact le.1
+          have le := (line_exists p b hb lb).2 rfl
+          exact le.1
+        · simp only [ne_eq, not_not] at hab
+          by_cases hbc : lb ≠ lc
+          repeat sorry
+      · sorry
+    · sorry
+  · sorry
 
 
 -- # Euclid's Proposition 1
@@ -92,34 +95,30 @@ end
 -- To construct an equilateral triangle on a given
 -- finite straight line.
 theorem construct_equilateral (s : Segment) :
-  ∃ t : Triangle, t.p₁ = s.p₁ ∧ t.p₂ = s.p₂ ∧ equilateral t :=
-begin
-    let a : Point := s.p₁,
-    let b : Point := s.p₂,
-    -- let c : Point := s.p₁ ⬝ c ≃ s.p₂ ⬝ c,
-    -- ,
-    sorry,
-end
+  ∃ t : Triangle, t.p₁ = s.p₁ ∧ t.p₂ = s.p₂ ∧ equilateral t := by
+  let a : Point := s.p₁
+  let b : Point := s.p₂
+  -- let c : Point := s.p₁ ⬝ c ≅ s.p₂ ⬝ c,
+  -- ,
+  sorry
 
 -- # Euclid's Proposition 2
 ---------------------------
 -- To place a straight line equal to a given straight
 -- line with one end at a given point.
-theorem segment_move (s : Segment) (h : s.p₁ ≠ s.p₂):
-  ∃ s' : Segment, s ≃ s' ∧ s'.p₁ = s.p₁ :=
-begin
-    sorry,
-    --let l : Line := line_of_points s.p₁ s.p₂ h,
-    --let y : Line := lies_on_line s.p₁ y,
-    --fapply segment_copy' s.p₁ s.p₂ l s.p₁ y,
-end
+theorem segment_move (s : Segment) (h : s.p₁ ≠ s.p₂) :
+  ∃ s' : Segment, s ≅ s' ∧ s'.p₁ = s.p₁ := by
+  sorry
+  -- let l : Line := line_of_points s.p₁ s.p₂ h,
+  -- let y : Line := lies_on_line s.p₁ y,
+  -- fapply segment_copy' s.p₁ s.p₂ l s.p₁ y,
 
 
 -- Proposition 3.  To cut off from the greater of two given unequal
 -- straight lines a straight line equal to the less.
 -- Assume s₂ < s₁
 --theorem prop3 (s₁ s₂ : Segment) (h : s₁.p1 ≠ s₁.p2):
---  ∃ x : Point, lies_on_segment x s₁ h ∧ s₁.p1⬝x ≃ s₂ := sorry
+--  ∃ x : Point, lies_on_segment x s₁ h ∧ s₁.p1⬝x ≅ s₂ := sorry
 
 
 -- Proposition 4.  If two triangles have two sides equal to two sides
@@ -130,9 +129,9 @@ end
 -- sides.
 
 --theorem prop4 (t₁ t₂ : Triangle) :
---  t₁.a⬝t₁.b ≃ t₂.a⬝t₂.b
---  → t₁.a⬝t₁.c ≃ t₂.a⬝t₂.c
---  → (Angle.mk t₁.a {Ray . base:=t₁.a, extension:=t₁.b} {Ray . base:=t₁.a, extension:=t₁.b} rfl rfl) ≃ Angle.mk t₁.a {Ray . base:=t₁.a, extension:=t₁.b} {Ray . base:=t₁.a, extension:=t₁.b} rfl rfl
+--  t₁.a⬝t₁.b ≅ t₂.a⬝t₂.b
+--  → t₁.a⬝t₁.c ≅ t₂.a⬝t₂.c
+--  → (Angle.mk t₁.a {Ray . base:=t₁.a, extension:=t₁.b} {Ray . base:=t₁.a, extension:=t₁.b} rfl rfl) ≅ Angle.mk t₁.a {Ray . base:=t₁.a, extension:=t₁.b} {Ray . base:=t₁.a, extension:=t₁.b} rfl rfl
 --  → congruent_triangles t₁ t₂
 --  := sorry
 
@@ -143,31 +142,28 @@ end
 ----------------------------------------------------------------------
 -- Part 1 of Prop 5
 theorem isosceles_triangle_base_angle (abc : Triangle) :
-  let sides := sides_of_triangle abc in
-  let angles := angles_of_triangle abc in
-  sides.nth 0 ≃ sides.nth 1  -- a⬝b ≃ b⬝c
-  → angles.nth 0 ≃ angles.nth 2 :=
-begin
-  set a := abc.p₁,
-  set b := abc.p₂,
-  set c := abc.p₃,
-  intros sides angles h,
-  have x : b⬝a ≃ a⬝b,
-    { apply segment_swap},
-  have ba_bc : b⬝a ≃ b⬝c,
-    { apply C_segment_trans,
-      apply C_segment_symm,
-      exact x,
-      exact h},
-  have bc_ba : b⬝c ≃ b⬝a,
-    { apply C_segment_symm,
-      exact ba_bc},
-  have abc_cba : (⟨a, b, c⟩ : Angle) ≃ ⟨c, b, a⟩,
-    by symmetry,
-  have cong_tri := congruent_triangle_SAS b a c b c a ba_bc bc_ba abc_cba,
-  have angles_cong := angles_of_congruent_triangle ⟨b, a, c⟩ ⟨b, c, a⟩ cong_tri,
-  exact angles_cong.2.1,
-end
+  let sides := sides_of_triangle abc
+  let angles := angles_of_triangle abc
+  sides[0] ≅ sides[1]  -- a⬝b ≅ b⬝c
+  → angles[0] ≅ angles[2] := by
+  set a := abc.p₁
+  set b := abc.p₂
+  set c := abc.p₃
+  intro sides angles h
+  have x : b⬝a ≅ a⬝b := segment_swap
+  have ba_bc : b⬝a ≅ b⬝c := by
+    apply C_segment_trans
+    · apply C_segment_symm
+      exact x
+    · exact h
+  have bc_ba : b⬝c ≅ b⬝a := by
+    apply C_segment_symm
+    exact ba_bc
+  have abc_cba : (⟨a, b, c⟩ : Angle) ≅ ⟨c, b, a⟩ := angle_symm a b c
+  have cong_tri := congruent_triangle_SAS b a c b c a ba_bc bc_ba abc_cba
+  -- Lean 4 port: this step used a lemma `angles_of_congruent_triangle` that was never
+  -- written. `congruent_triangle_SAS` already gives what we need.
+  exact cong_tri.1
 
 
 -- Proposition 6.
@@ -177,9 +173,9 @@ end
 -- TODO: Maybe this should be a Theorem?
 -- Corresponding angles in congruent triangles must be congruent
 -- May be needed
--- ∧ t₁.α₁ ≃ t₂.α₁
--- ∧ t₁.α₂ ≃ t₂.α₂
--- ∧ t₁.α₃ ≃ t₂.α₃
+-- ∧ t₁.α₁ ≅ t₂.α₁
+-- ∧ t₁.α₂ ≅ t₂.α₂
+-- ∧ t₁.α₃ ≅ t₂.α₃
 
 
 -- # Proposition 6
@@ -187,25 +183,26 @@ end
 -- If in a triangle two angles equal one another, then the sides
 -- opposite the equal angles also equal one another.
 -- https://artofproblemsolving.com/wiki/index.php/Base_Angle_Theorem
-theorem sides_opposite_equal_angles_are_equal (abc : Triangle):
-  let sides := (sides_of_triangle abc) in
-  let angles := (angles_of_triangle abc) in
-  angles.nth 0 ≃ angles.nth 2 → sides.nth 0 ≃ sides.nth 1 :=
-  -- bac ≃ bca → ab ≃ bc
-begin
-  set a := abc.p₁,
-  set b := abc.p₂,
-  set c := abc.p₃,
-  intros sides angles h,
+theorem sides_opposite_equal_angles_are_equal (abc : Triangle) :
+  let sides := (sides_of_triangle abc)
+  let angles := (angles_of_triangle abc)
+  angles[0] ≅ angles[2] → sides[0] ≅ sides[1] := by
+  -- bac ≅ bca → ab ≅ bc
+  set a := abc.p₁
+  set b := abc.p₂
+  set c := abc.p₃
+  intro sides angles h
   -- BAC === BCA or ACB
   -- sides: ba = ac
   -- angle:
-  by_contradiction, -- assume ¬ (ab ≃ bc)
-  sorry,
-end
+  by_contra h'  -- assume ¬ (ab ≅ bc)
+  sorry
 
+end Hilbert
 
-#exit
+/-
+Everything below came after an `#exit` in the original file, so Lean never checked it.
+It is kept as it was written, in Lean 3.
 
 -- Proposition 7.
 -- --     Given two straight lines constructed from the ends of a straight line and meeting in a point, there cannot be constructed from the ends of the same straight line, and on the same side of it, two other straight lines meeting in another point and equal to the former two respectively, namely each equal to that from the same end.
@@ -363,4 +360,5 @@ Proposition 47.
 
 Proposition 48.
     If in a triangle the square on one of the sides equals the sum of the squares on the remaining two sides of the triangle, then the angle contained by the remaining two sides of the triangle is right.
+-/
 -/

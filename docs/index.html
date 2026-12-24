@@ -299,7 +299,7 @@ Key:
 <ul class="org-ul">
 <li>ne ⇒ refers to a proof that two terms are distinct.</li>
 <li>⟨⟩ ⇒ refers to fields of structure.</li>
-<li>(≃) ⇒ signifies a notation we defined.</li>
+<li>(≅) ⇒ signifies a notation we defined.</li>
 <li>^2, ^3, etc. ⇒ superscript refers to repeated arguments of the same type.</li>
 </ul>
 
@@ -313,7 +313,7 @@ Key:
 <ul class="org-ul">
 <li>Point : Type</li>
 <li>B : Point → Point → Point</li>
-<li>C (≃) : A → A → Type</li>
+<li>C (≅) : A → A → Type</li>
 <li>lies_on_line : Point → Line → Prop</li>
 <li>segment_copy : Point<sup>4</sup> → ne<sup>2</sup> → Point</li>
 <li>angle_copy : Angle → Point<sup>3</sup> → Point</li>
@@ -342,8 +342,8 @@ Key:
 <ul class="org-ul">
 <li>line_of_ray : Ray → ne → Line</li>
 <li>rays_of_angle : Angle → Ray<sup>2</sup></li>
-<li>sides_of_triangle : Triangle → vector Segment 3</li>
-<li>angles_of_triangle : Triangle → vector Angle 3</li>
+<li>sides_of_triangle : Triangle → Vector Segment 3</li>
+<li>angles_of_triangle : Triangle → Vector Angle 3</li>
 <li>equilateral : Triangle → Prop</li>
 <li>collinear_points : Point<sup>3</sup> → Prop</li>
 <li>lies_on_segment : Point → Segment → ne → Prop</li>
@@ -354,15 +354,15 @@ Key:
 <li>parallel_lines : Line<sup>2</sup> → Prop</li>
 <li>supplementary_angles : Angle<sup>2</sup> → ne<sup>2</sup> → Prop</li>
 <li>mk_supplementary_angle : Angle → ne → Angle</li>
-<li>is_right : Angle → Prop</li>
+<li>is_right : Angle → ne → Prop</li>
 <li>radius_segment : Circle → Segment</li>
-<li>circumference : Circle → set Point</li>
+<li>circumference : Circle → Set Point</li>
 <li>congruent_triangle : Triangle<sup>2</sup> → Prop</li>
 <li>Measure : Type</li>
 <li>lie_on_same_side : Point<sup>2</sup> → Line → Prop</li>
 <li>lie_on_opposite_sides : Point<sup>2</sup> → Line → Prop</li>
 <li>side_of_line : Line → Point<sup>2</sup> → Prop</li>
-<li>side_of_point : Point<sup>2</sup> → ne → set Point</li>
+<li>side_of_point : Point<sup>2</sup> → ne → Set Point</li>
 <li>is_in_interior_of_angle : Angle → Point → ne<sup>2</sup> → Prop</li>
 </ul>
 </div>
@@ -386,21 +386,21 @@ Key:
 <li><a id="org739a174"></a>O.4 pasch : Point<sup>3</sup> → Line → ne<sup>3</sup> → ¬collinear_points → (¬lies_on_line)<sup>3</sup> → intersect_line_segment → intersect_line_segment ⊕ intersect_line_segment<br /></li>
 <li><a id="orgdbc1662"></a>C.1<br />
 <ul class="org-ul">
-<li><a id="orge34b2d2"></a>segment_copy' : Point<sup>4</sup> → ne<sup>2</sup> → lies_on_line ∧ Segment ≃ Segment<br /></li>
-<li><a id="org1d04c0d"></a><b>@[symm]</b> C_segment_symm : Segment<sup>2</sup> → Segment ≃ Segment → Segment ≃ Segment<br /></li>
-<li><a id="org8c115e9"></a>segment_swap : Point<sup>2</sup> → Segment ≃ Segment<br /></li>
+<li><a id="orge34b2d2"></a>segment_copy' : Point<sup>4</sup> → ne<sup>2</sup> → lies_on_line ∧ Segment ≅ Segment<br /></li>
+<li><a id="org1d04c0d"></a><b>@[symm]</b> C_segment_symm : Segment<sup>2</sup> → Segment ≅ Segment → Segment ≅ Segment<br /></li>
+<li><a id="org8c115e9"></a>segment_swap : Point<sup>2</sup> → Segment ≅ Segment<br /></li>
 </ul>
 </li>
-<li><a id="orge52f6e5"></a>C.2 <b>[@trans]</b> C_segment_trans : Point<sup>6</sup> → (Segment ≃ Segment)<sup>2</sup> → Segment ≃ Segment<br /></li>
-<li><a id="orgdb3a1dc"></a>C.3 C_segment_add_trans : Point<sup>6</sup> → ne<sup>4</sup> → segment_hinge<sup>2</sup> → (Segment ≃ Segment)^2 → Segment ≃ Segment<br /></li>
+<li><a id="orge52f6e5"></a>C.2 <b>[@trans]</b> C_segment_trans : Point<sup>6</sup> → (Segment ≅ Segment)<sup>2</sup> → Segment ≅ Segment<br /></li>
+<li><a id="orgdb3a1dc"></a>C.3 C_segment_add_trans : Point<sup>6</sup> → ne<sup>4</sup> → segment_hinge<sup>2</sup> → (Segment ≅ Segment)^2 → Segment ≅ Segment<br /></li>
 <li><a id="org8e739b1"></a><span class="todo TODO">TODO</span> C.4 angle_copy' : Angle → Point<sup>3</sup> → ??<br /></li>
 <li><a id="org5dfe66a"></a>C.5<br />
 <ul class="org-ul">
-<li><a id="org15e55f0"></a><b>@[trans]</b> C_angle_trans : Angle<sup>3</sup> → (Angle ≃ Angle)<sup>2</sup> → Angle ≃ Angle<br /></li>
-<li><a id="org8dec419"></a><b>@[symm]</b> angle_symm : Point<sup>3</sup> → Angle ≃ Angle<br /></li>
+<li><a id="org15e55f0"></a><b>@[trans]</b> C_angle_trans : Angle<sup>3</sup> → (Angle ≅ Angle)<sup>2</sup> → Angle ≅ Angle<br /></li>
+<li><a id="org8dec419"></a><b>@[symm]</b> angle_symm : Point<sup>3</sup> → Angle ≅ Angle<br /></li>
 </ul>
 </li>
-<li><a id="org68f52ab"></a>C.6 congruent_triangle_SAS : Triangle<sup>2</sup> → (Segment ≃ Segment)<sup>2</sup> → Angle ≃ Angle → (Angle ≃ Angle)<sup>2</sup><br /></li>
+<li><a id="org68f52ab"></a>C.6 congruent_triangle_SAS : Triangle<sup>2</sup> → (Segment ≅ Segment)<sup>2</sup> → Angle ≅ Angle → (Angle ≅ Angle)<sup>2</sup><br /></li>
 <li><a id="org37909cd"></a>P.1 parallel_postulate : Point →  Line → ¬lies_on_line : parallel_lines ∧ lies_on_line<br /></li>
 <li><a id="org44c9cd9"></a><span class="todo TODO">TODO</span> K.1<br />
 <div class="outline-text-4" id="text-org44c9cd9">
@@ -420,7 +420,7 @@ Need to add in second axiom of continuity.
 <li><a id="org771bf54"></a>Distance<br />
 <ul class="org-ul">
 <li><a id="orgab5b229"></a>distance_nonzero : Measure → Segment → ne ↔ Measure &gt; 0<br /></li>
-<li><a id="org8d16ce6"></a>distance_congruent : Measure → Segment<sup>2</sup> → Segment ≃ Segment ↔ Distance = Distance<br /></li>
+<li><a id="org8d16ce6"></a>distance_congruent : Measure → Segment<sup>2</sup> → Segment ≅ Segment ↔ Distance = Distance<br /></li>
 <li><a id="org6b6fc42"></a>distance_between : Measure → Point<sup>3</sup> → B → Measure + Measure = Measure<br /></li>
 </ul>
 </li>
@@ -431,8 +431,8 @@ Need to add in second axiom of continuity.
 <div class="outline-text-3" id="text-org11ad794">
 </div>
 <ul class="org-ul">
-<li><a id="org5feeeea"></a><b>@[refl]</b> C_segment_refl : Point<sup>2</sup> → Segment ≃ Segment<br /></li>
-<li><a id="orga210bc8"></a><span class="todo TODO">TODO</span> first_congruence : Triangle<sup>2</sup> → (Segment ≃ Segment) → Angle ≃ Angle → congruent_triangle<br /></li>
+<li><a id="org5feeeea"></a><b>@[refl]</b> C_segment_refl : Point<sup>2</sup> → Segment ≅ Segment<br /></li>
+<li><a id="orga210bc8"></a><span class="todo TODO">TODO</span> first_congruence : Triangle<sup>2</sup> → (Segment ≅ Segment) → Angle ≅ Angle → congruent_triangle<br /></li>
 </ul>
 </div>
 <div id="outline-container-orgc2218f7" class="outline-3">
@@ -440,13 +440,13 @@ Need to add in second axiom of continuity.
 <div class="outline-text-3" id="text-orgc2218f7">
 </div>
 <ul class="org-ul">
-<li><a id="org194edaa"></a><span class="todo TODO">TODO</span> (C.6) congruent_triangle_SAS : Point<sup>6</sup> → (Segment ≃ Segment)<sup>2</sup> → Angle ≃ Angle → congruent_triangle<br /></li>
+<li><a id="org194edaa"></a><span class="todo TODO">TODO</span> (C.6) congruent_triangle_SAS : Point<sup>6</sup> → (Segment ≅ Segment)<sup>2</sup> → Angle ≅ Angle → congruent_triangle<br /></li>
 <li><a id="orgeedc6d9"></a><span class="done DONE">DONE</span> mk_supplementary_angle : Angle → Angle<br /></li>
 <li><a id="org9ec5578"></a><span class="todo TODO">TODO</span> mk_supp_angle_condition : Angle → ne → Point ≠ Point<br /></li>
-<li><a id="orgd9ebf13"></a><span class="todo TODO">TODO</span> mk_supplementary_angle_is_supplementary : Angle → ne → supplementary_angles<br /></li>
+<li><a id="orgd9ebf13"></a><span class="todo TODO">TODO</span> mk_supplementary_angle_is_supplementary : Angle → ne² → supplementary_angles<br /></li>
 <li><a id="org7e11511"></a><span class="todo TODO">TODO</span> distance_scale : Measure<sup>2</sup> → Segment → ∃ ℝ, ℝ &gt; 0 ∧ Measure = ℝ * Measure<br /></li>
 <li><a id="orga4b6cca"></a><span class="todo TODO">TODO</span> exists_measure : Segment → ℝ → ∃ Measure, Segment = ℝ<br /></li>
-<li><a id="org10a8861"></a><span class="todo TODO">TODO</span> side_of_line : Line → Point → ¬ lies_on_line → set Point<br /></li>
+<li><a id="org10a8861"></a><span class="todo TODO">TODO</span> side_of_line : Line → Point → ¬ lies_on_line → Set Point<br /></li>
 </ul>
 </div>
 </div>
@@ -462,7 +462,7 @@ Need to add in second axiom of continuity.
 <li>Line : Type</li>
 <li>lies_on : Point →Line → Prop</li>
 <li>between : Point<sup>3</sup> → Prop</li>
-<li>congruent (≃) : A → A → Prop</li>
+<li>congruent (≅) : A → A → Prop</li>
 <li>distance : Point<sup>3</sup> → Prop</li>
 <li>line_of_points : Point<sup>2</sup> → ne → Line</li>
 <li>extended_segment : Segment<sup>2</sup> → ne → Point</li>
@@ -491,15 +491,15 @@ Need to add in second axiom of continuity.
 <li>distinct : A<sup>3</sup> → ne<sup>3</sup></li>
 <li>length : Segment → distance</li>
 <li>line_of_segment : Segment → ne → Line</li>
-<li>points_of_segment : Segment → set Point</li>
+<li>points_of_segment : Segment → Set Point</li>
 <li>radius_segment : Circle → Segment</li>
 <li>radius : Circle → ℝ</li>
-<li>circumference : Circle → set Point</li>
+<li>circumference : Circle → Set Point</li>
 <li>line_of_ray : Ray → ne → Line</li>
-<li>points_of_ray : Ray → ne → set Point</li>
+<li>points_of_ray : Ray → ne → Set Point</li>
 <li>opposite_rays : Ray<sup>2</sup> → ne<sup>2</sup> → Prop</li>
 <li>sides_of_triangle : Triangle → Segment<sup>3</sup></li>
-<li>angles_of_triangle : Triangle → distinct → vector Angle 3</li>
+<li>angles_of_triangle : Triangle → distinct → Vector Angle 3</li>
 <li>is_equilateral : Triangle → Prop</li>
 <li>circle_interior : Point → Circle → Prop</li>
 <li>circle_exterior : Point → Circle → Prop</li>
@@ -521,7 +521,7 @@ These are extra axioms that were not part of Euclid's original.
 <ul class="org-ul">
 <li><a id="org9d4b08c"></a>distance_not_neg : Point<sup>2</sup> → 0 ≤ distance<br /></li>
 <li><a id="org4c37c8f"></a>distance_pos : Point<sup>2</sup> → ne ↔ 0 &lt; distance<br /></li>
-<li><a id="orgc70fc0b"></a>distance_is_symm_op : is_symm_op Point ℝ distance<br /></li>
+<li><a id="orgc70fc0b"></a>distance_is_symm_op : IsSymmOp distance<br /></li>
 <li><a id="org994296d"></a><b>@[simp]</b> distance_zero_segment : Point → distance = 0<br /></li>
 <li><a id="org82fc0eb"></a>distance_between : Point<sup>3</sup> → between ↔ distance + distance = distance<br /></li>
 <li><a id="org5a80b20"></a>distance_refl_left : Point<sup>2</sup> → between<br /></li>
@@ -531,21 +531,21 @@ These are extra axioms that were not part of Euclid's original.
 </li>
 <li><a id="org2259bec"></a>Congruence<br />
 <ul class="org-ul">
-<li><a id="orgb92902b"></a>cong_is_equiv : Type → is_equiv A (≃)<br /></li>
-<li><a id="orgc84422c"></a>distance_congruent : Segment<sup>2</sup> → Segment ≃ Segment ↔ length = length<br /></li>
+<li><a id="orgb92902b"></a>cong_is_equiv : Type → IsEquiv A (≅)<br /></li>
+<li><a id="orgc84422c"></a>distance_congruent : Segment<sup>2</sup> → Segment ≅ Segment ↔ length = length<br /></li>
 </ul>
 </li>
 
 <li><a id="org69c9d23"></a>P1 line_exists : Point<sup>2</sup> → ne → lies_on<sup>2</sup><br /></li>
 <li><a id="org10a8e0b"></a>Segment<br />
 <ul class="org-ul">
-<li><a id="org61b62fc"></a><b>@[symm]</b> segment_symm : Point<sup>2</sup> → Segment ≃ Segment<br /></li>
-<li><a id="org54d6332"></a>zero_segment : Segment → Point → Segment ≃ Segment → Point = Point<br /></li>
+<li><a id="org61b62fc"></a><b>@[symm]</b> segment_symm : Point<sup>2</sup> → Segment ≅ Segment<br /></li>
+<li><a id="org54d6332"></a>zero_segment : Segment → Point → Segment ≅ Segment → Point = Point<br /></li>
 </ul>
 </li>
-<li><a id="orgb499d19"></a>P2 extend : Segment<sup>2</sup> → ne → lies_on ∧ between ∧ Segment ≃ Segment<br /></li>
+<li><a id="orgb499d19"></a>P2 extend : Segment<sup>2</sup> → ne → lies_on ∧ between ∧ Segment ≅ Segment<br /></li>
 
-<li><a id="org35ab46b"></a>right_angle : Angle<sup>2</sup> → is_right_angle<sup>2</sup> → Angle ≃ Angle<br /></li>
+<li><a id="org35ab46b"></a>right_angle : Angle<sup>2</sup> → is_right_angle<sup>2</sup> → Angle ≅ Angle<br /></li>
 <li><a id="org0fef880"></a>parallel : Line<sup>2</sup> → ¬ exists_intersection → is_parallel<br /></li>
 
 <li><a id="org0578f45"></a>circles_intersect' : Circle<sup>2</sup> → distance ≤ radius + radius → |radius - radius| ≤ distance → (Point ∈ circumference)<sup>2</sup><br /></li>
@@ -557,9 +557,9 @@ These are extra axioms that were not part of Euclid's original.
 </div>
 <ul class="org-ul">
 <li><a id="orgd89ac81"></a><b>@[simp, symm]</b> distance_is_symm : Point<sup>2</sup> → distance = distance<br /></li>
-<li><a id="orgba68b2a"></a>cong_equiv : equivalence (≃)<br /></li>
+<li><a id="orgba68b2a"></a>cong_equiv : Equivalence (≅)<br /></li>
 <li><a id="org9f11390"></a>distinct_swap : Point<sup>3</sup> → distinct → distinct<br /></li>
-<li><a id="org41abc2a"></a>equilateral_triangle_all_sides_equal : Triangle → is_equilateral → Segment ≃ Segment<br /></li>
+<li><a id="org41abc2a"></a>equilateral_triangle_all_sides_equal : Triangle → is_equilateral → Segment ≅ Segment<br /></li>
 </ul>
 </div>
 
@@ -568,9 +568,9 @@ These are extra axioms that were not part of Euclid's original.
 <div class="outline-text-3" id="text-org956fe96">
 </div>
 <ul class="org-ul">
-<li><a id="orga0c29ba"></a><span class="todo TODO">TODO</span> <b>@[refl]</b> cong_refl : A → A ≃ A<br /></li>
-<li><a id="orgb5fdc0c"></a><span class="todo TODO">TODO</span> <b>@[symm]</b> cong_symm : A<sup>2</sup> → A ≃ A → A ≃ A<br /></li>
-<li><a id="org60f9d98"></a><span class="todo TODO">TODO</span> <b>@[trans]</b> cong_trans : A<sup>3</sup> → (A ≃ A)<sup>2</sup> → A ≃ A<br /></li>
+<li><a id="orga0c29ba"></a><span class="todo TODO">TODO</span> <b>@[refl]</b> cong_refl : A → A ≅ A<br /></li>
+<li><a id="orgb5fdc0c"></a><span class="todo TODO">TODO</span> <b>@[symm]</b> cong_symm : A<sup>2</sup> → A ≅ A → A ≅ A<br /></li>
+<li><a id="org60f9d98"></a><span class="todo TODO">TODO</span> <b>@[trans]</b> cong_trans : A<sup>3</sup> → (A ≅ A)<sup>2</sup> → A ≅ A<br /></li>
 <li><a id="orgfff1027"></a><span class="todo TODO">TODO</span> angle_of_points : Point<sup>3</sup> → distinct → Angle<br /></li>
 <li><a id="org02d314d"></a><span class="todo TODO">TODO</span> is_right_angle : Angle → Prop<br /></li>
 <li><a id="org1a7f515"></a><span class="todo TODO">TODO</span> exists_intersection : Line<sup>2</sup> → Prop<br /></li>
@@ -597,14 +597,14 @@ These are extra axioms that were not part of Euclid's original.
 </div>
 <ul class="org-ul">
 <li><a id="orgd9d662e"></a><span class="todo TODO">TODO</span> Prop1 construct_equilateral : Segment → ∃ Triangle, (Point = Point)<sup>2</sup> ∧ equilateral<br /></li>
-<li><a id="org32d69fd"></a><span class="todo TODO">TODO</span> Prop2 segment_move : Segment → ne → ∃ Segment, Segment ≃ Segment ∧ Point = Point<br /></li>
+<li><a id="org32d69fd"></a><span class="todo TODO">TODO</span> Prop2 segment_move : Segment → ne → ∃ Segment, Segment ≅ Segment ∧ Point = Point<br /></li>
 <li><a id="org94dbc53"></a>Prop5<br />
 <ul class="org-ul">
-<li><a id="org74062ef"></a><span class="todo TODO">TODO</span> isosceles_triangle_base_angles : Triangle → Segment ≃ Segment → Angle ≃ Angle<br /></li>
+<li><a id="org74062ef"></a><span class="todo TODO">TODO</span> isosceles_triangle_base_angles : Triangle → Segment ≅ Segment → Angle ≅ Angle<br /></li>
 </ul>
 </li>
 <li><a id="org58b0ad0"></a><span class="todo TODO">TODO</span> part2<br /></li>
-<li><a id="org9f52e3f"></a><span class="todo TODO">TODO</span> Prop6 sides_opposite_equal_angles_are_equal : Triangle → Angle ≃ Angle → Segment ≃ Segment<br /></li>
+<li><a id="org9f52e3f"></a><span class="todo TODO">TODO</span> Prop6 sides_opposite_equal_angles_are_equal : Triangle → Angle ≅ Angle → Segment ≅ Segment<br /></li>
 </ul>
 </div>
 </div>
@@ -621,7 +621,7 @@ These are extra axioms that were not part of Euclid's original.
 <li><a id="orgaaf4727"></a>hypothesis2_about_circles_radius : Segment → |radius - radius| ≤ distance<br /></li>
 <li><a id="orgfcef3f4"></a><span class="todo TODO">TODO</span> line_circle_intersect : Point<sup>2</sup> → ne → Circle → circle_interior → ∃ Point, lies_on ∧ Point ∈ circumference ∧ between<br /></li>
 <li><a id="org6bee615"></a>equilateral_triangle_nonzero_sides : Point<sup>3</sup> → ne → is_equilateral → ne<sup>2</sup><br /></li>
-<li><a id="org85a1b8b"></a>radii_equal : Circle → Point<sup>2</sup> → (Point ∈ circumference)<sup>2</sup> → Segment ≃ Segment<br /></li>
+<li><a id="org85a1b8b"></a>radii_equal : Circle → Point<sup>2</sup> → (Point ∈ circumference)<sup>2</sup> → Segment ≅ Segment<br /></li>
 </ul>
 </div>
 <div id="outline-container-orga7e135c" class="outline-3">
@@ -630,7 +630,7 @@ These are extra axioms that were not part of Euclid's original.
 </div>
 <ul class="org-ul">
 <li><a id="org992172a"></a>Prop1 construct_equilateral : Point<sup>2</sup> → ∃ Point, is_equilateral<br /></li>
-<li><a id="org221013b"></a>Prop2 placeline : Point<sup>3</sup> → ne<sup>2</sup> → ∃ Segment, Point = Point ∧ Segment ≃ Segment<br /></li>
+<li><a id="org221013b"></a>Prop2 placeline : Point<sup>3</sup> → ne<sup>2</sup> → ∃ Segment, Point = Point ∧ Segment ≅ Segment<br /></li>
 <li><a id="org7bc5baf"></a><span class="todo TODO">TODO</span> Prop3<br /></li>
 </ul>
 </div>

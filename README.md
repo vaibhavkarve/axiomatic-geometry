@@ -1,14 +1,44 @@
-# LeanTeach2020 #
+# Axiomatic Geometry #
+[![CI](https://github.com/vaibhavkarve/axiomatic-geometry/actions/workflows/ci.yml/badge.svg)](https://github.com/vaibhavkarve/axiomatic-geometry/actions/workflows/ci.yml)
+
+*Formerly LeanTeach2020*
+
 *Summer 2020 Illinois Geometry Lab (University of Illinois at Urbana-Champaign) + Uni-High research project*
 
 Interactive theorem proving in Lean : teaching mathematics to a computer
 
 ## Formalizing Euclid's and Hilbert's axioms in Lean ##
-- `euclid.lean` : Euclid's axioms
-- `euclid_props.lean` : Euclid's propositions using Euclid's axioms
-- `hilbert.lean` : Hilbert's axioms
-- `hilbert_props.lean` : Euclid's propositions using Hilbert's axioms
-- `tarski.lean` : Tarski's axioms
+
+The code is written in Lean 4 and uses [Mathlib](https://github.com/leanprover-community/mathlib4).
+It lives in the `AxiomaticGeometry` folder.
+
+- `Euclid.lean` : Euclid's axioms
+- `EuclidProps.lean` : Euclid's propositions using Euclid's axioms
+- `Hilbert.lean` : Hilbert's axioms
+- `HilbertProps.lean` : Euclid's propositions using Hilbert's axioms
+- `Propositions.lean` : statements of Euclid's propositions, to be proved using Hilbert's axioms
+- `Tarski.lean` : Tarski's axioms
+- `Area.lean` : axioms for the area method of Chou, Gao and Zhang
+- `Sio2.lean` : notes on propositions as types
+
+Each set of axioms has its own namespace (`Euclid`, `Hilbert`, `Tarski` and `Area`),
+because they all define their own `Point`.
+
+This is a work in progress, and many of the proofs are still `sorry`.
+Comments that start with `Lean 4 port:` mark the places where the original Lean 3 code did not
+compile and had to be changed.
+
+## Building ##
+
+Install [Lean](https://lean-lang.org/install/), then run these in the project folder:
+
+```
+lake exe cache get
+lake build
+```
+
+The first command downloads a compiled copy of Mathlib, so that you don't have to build it yourself.
+If you add a new file, run `lake exe mk_all` to add it to `AxiomaticGeometry.lean`.
 
 More mathematical details available at the wiki:
 [IllioisWiki for LeanTeach](https://wiki.illinois.edu/wiki/display/LT2020) 
