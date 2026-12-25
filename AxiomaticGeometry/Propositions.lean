@@ -1,11 +1,13 @@
-import .hilbert
-import tactic
+module
 
-noncomputable theory
-open_locale classical
+public import AxiomaticGeometry.Hilbert
 
-local infix ` ≃ `:55 := C        -- \ equiv == equivalence/congruence
-local infix `⬝`:56   := Segment.mk  -- \ cdot == center-dot
+@[expose] public noncomputable section
+
+namespace Hilbert
+
+local infix:55 " ≅ " => C           -- \cong == congruence
+local infix:56 " ⬝ " => Segment.mk  -- \cdot == center-dot
 
 
 --------------------
@@ -43,6 +45,17 @@ local infix `⬝`:56   := Segment.mk  -- \ cdot == center-dot
 -- |#Propositions# |
 --------------------
 
+-- Lean 4 port: the statements below use names such as `t.s₁₂` and `t.α₁` for the sides and
+-- angles of a Triangle, but these were never defined. We define them here using
+-- `sides_of_triangle` and `angles_of_triangle`.
+def Triangle.s₁₂ (t : Triangle) : Segment := (sides_of_triangle t)[0]
+def Triangle.s₂₃ (t : Triangle) : Segment := (sides_of_triangle t)[1]
+def Triangle.s₁₃ (t : Triangle) : Segment := (sides_of_triangle t)[2]
+def Triangle.α₁ (t : Triangle) : Angle := (angles_of_triangle t)[0]
+def Triangle.α₂ (t : Triangle) : Angle := (angles_of_triangle t)[1]
+def Triangle.α₃ (t : Triangle) : Angle := (angles_of_triangle t)[2]
+
+
 -- Proposition 1.  To construct an equilateral triangle on a given
 -- finite straight line.
 theorem prop1 (s : Segment) :
@@ -51,13 +64,13 @@ theorem prop1 (s : Segment) :
 -- Proposition 2.  To place a straight line equal to a given straight
 -- line with one end at a given point.
 theorem prop2 (s : Segment) :
-  ∃ s' : Segment, s ≃ s' ∧ s'.p₁ = s.p₂ := sorry
+  ∃ s' : Segment, s ≅ s' ∧ s'.p₁ = s.p₂ := sorry
 
 -- Proposition 3.  To cut off from the greater of two given unequal
 -- straight lines a straight line equal to the less.
 -- Assume s₂ < s₁
-theorem prop3 (s₁ s₂ : Segment) (h : s₁.p₁ ≠ s₁.p₂):
-  ∃ x : Point, lies_on_segment x s₁ h ∧ s₁.p₁⬝x ≃ s₂ := sorry
+theorem prop3 (s₁ s₂ : Segment) (h : s₁.p₁ ≠ s₁.p₂) :
+  ∃ x : Point, lies_on_segment x s₁ h ∧ s₁.p₁⬝x ≅ s₂ := sorry
 
 
 -- Proposition 4.  If two triangles have two sides equal to two sides
@@ -67,23 +80,23 @@ theorem prop3 (s₁ s₂ : Segment) (h : s₁.p₁ ≠ s₁.p₂):
 -- remaining angles respectively, namely those opposite the equal
 -- sides.
 theorem prop4 (t₁ t₂ : Triangle) :
-  t₁.s₁₂ ≃ t₂.s₁₂
-  → t₁.s₁₃ ≃ t₂.s₁₃
-  → t₁.α₁ ≃ t₂.α₁
-  → congruent_triangle t₁ t₂ := sorry
+  t₁.s₁₂ ≅ t₂.s₁₂
+  → t₁.s₁₃ ≅ t₂.s₁₃
+  → t₁.α₁ ≅ t₂.α₁
+  → congruent_triangle t₁.p₁ t₁.p₂ t₁.p₃ t₂.p₁ t₂.p₂ t₂.p₃ := sorry
 
 
 -- Proposition 5.  In isosceles triangles the angles at the base equal
 -- one another, and, if the equal straight lines are produced further,
 -- then the angles under the base equal one another.
 theorem prop5 (t : Triangle) :
-  t.s₁₂ ≃ t.s₁₃ → t.α₂ ≃ t.α₃ :=  sorry
+  t.s₁₂ ≅ t.s₁₃ → t.α₂ ≅ t.α₃ := sorry
 
 
 -- Proposition 6.  If in a triangle two angles equal one another, then
 -- the sides opposite the equal angles also equal one another.
 theorem prop6 (t : Triangle) :
-  t.α₁ ≃ t.α₂ → t.s₂₃ ≃ t.s₁₃ := sorry
+  t.α₁ ≅ t.α₂ → t.s₂₃ ≅ t.s₁₃ := sorry
 
 
 -- Proposition 7.  Given two straight lines constructed from the ends
@@ -94,8 +107,8 @@ theorem prop6 (t : Triangle) :
 -- from the same end.
 theorem prop7 (t₁ t₂ : Triangle) :
   t₁.s₁₂ = t₂.s₁₂  -- note that this says equal, not congruent.
-  → t₁.s₁₃ ≃ t₂.s₁₃
-  → t₁.s₂₃ ≃ t₂.s₂₃
+  → t₁.s₁₃ ≅ t₂.s₁₃
+  → t₁.s₂₃ ≅ t₂.s₂₃
   → t₁.p₃ = t₂.p₃ := sorry
 
 
@@ -103,11 +116,12 @@ theorem prop7 (t₁ t₂ : Triangle) :
 -- sides respectively, and also have the base equal to the base, then
 -- they also have the angles equal which are contained by the equal
 -- straight lines.
-theorem prop8 (t₁ t₂ : Triangle) :
-  t₁.s₁₂ ≃ t₂.s₁₂
-  → t₁.s₁₃ ≃ t₂.s₁₃
-  → t₁.s₂₃ ≃ t₁.s₂₃
-  
+-- Lean 4 port: this statement is unfinished (it has no conclusion), so it stays a comment.
+-- theorem prop8 (t₁ t₂ : Triangle) :
+--   t₁.s₁₂ ≅ t₂.s₁₂
+--   → t₁.s₁₃ ≅ t₂.s₁₃
+--   → t₁.s₂₃ ≅ t₁.s₂₃
+
 
 
 -- Proposition 9.
@@ -132,7 +146,7 @@ theorem prop8 (t₁ t₂ : Triangle) :
 --     If two straight lines cut one another, then they make the vertical angles equal to one another.
 
 --     Corollary. If two straight lines cut one another, then they will make the angles at the point of section equal to four right angles.
--- 
+--
 /-
 Proposition 16.
     In any triangle, if one of the sides is produced, then the exterior angle is greater than either of the interior and opposite angles.
@@ -231,5 +245,7 @@ Proposition 47.
     In right-angled triangles the square on the side opposite the right angle equals the sum of the squares on the sides containing the right angle.
 
 Proposition 48.
-    If in a triangle the square on one of the sides equals the sum of the squares on the remaining two sides of the triangle, then the angle contained by the remaining two sides of the triangle is right. 
+    If in a triangle the square on one of the sides equals the sum of the squares on the remaining two sides of the triangle, then the angle contained by the remaining two sides of the triangle is right.
 -/
+
+end Hilbert

@@ -1,7 +1,4 @@
-import tactic
-
-noncomputable theory
-open_locale classical
+module
 
 -- # Propositions as Types
 --------------------------
@@ -26,7 +23,7 @@ Curry-Howard Isomorphism : CS ∩ Math
 Propositions ↔ Types
 Proofs ↔ Terms
 Algorithms ↔ Proofs ↔ Programs
-Definitions (of CS functions) ↔ Theorem statements 
+Definitions (of CS functions) ↔ Theorem statements
 
 Curry -> Function currying && Haskell
 Howard : Prof. at University of Illinois -- Chicago
@@ -56,7 +53,7 @@ In other words, if h' : p1 ≠ p2
 Then h and h' are the same.
 
 h h' : p1 ≠ p2 (here they are irrelevant)
-5 8  : ℕ 
+5 8  : ℕ
 5 ≠ 8 (here the terms are not! irrelevant)
 
 -/
@@ -74,7 +71,7 @@ h h' : p1 ≠ p2 (here they are irrelevant)
   -- Ask if we can submit some of our code to Mathlib as PRs. (Code rot)
 
 - How many propositions can we get done by the end of this week?
-  -- Euclid  : 
+  -- Euclid  :
   -- Hilbert :
 
 - Final presentation video/submission.
@@ -111,7 +108,7 @@ Theory of Computers/Computation
 Lambda calculus depends on the concept of functions as first-class objects.
 Lambda operator is used for defining functions easily.
 
-def f (n : ℕ) := n + 1 
+def f (n : ℕ) := n + 1
 
 f = λ (n : ℕ) (s : string) , n + 1 + len(s)
 
@@ -125,7 +122,7 @@ Think of λ as a function-factory.
 Things that were proved by computer but not by hand:
 - Four Color Theorem: Haken and Appel's proof.
   They used a computer.
-  
+
 
 Things that were proved by  hand but not by computer:
 - ABC conjecture -- Mochizuki proposed a proof.
@@ -150,6 +147,6 @@ Software and Hardware verification.
 
 Paper → Journal → Peer review → Published
 Paper + Coputer-checked Proof → Journal → Publish
-Software + Software verification certificate → Ubuntu/Windows/Apple store 
+Software + Software verification certificate → Ubuntu/Windows/Apple store
 
 -/
