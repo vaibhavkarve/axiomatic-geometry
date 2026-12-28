@@ -10,9 +10,9 @@ namespace Hilbert
 
 /- Hilbert uses three undefined types: Points, Lines and Planes.
 
-   We define Point as a constant. Lines we define as Structures instead of
-   Constants.  We do not define Planes since here, we restrict our attention to
-   planar geometry, ignoring solid geometry.-/
+   We declare Point and Line as undefined types.  We do not define Planes
+   since here, we restrict our attention to planar geometry, ignoring solid
+   geometry.-/
 
 axiom Point : Type
 
@@ -50,27 +50,28 @@ local infix:56 " ⬝ " => Segment.mk
 
    Hilbert declares that Line is an independent type and then in
    Axioms I.1 and I.2 he provides a necessary and sufficient condition
-   for constructing a Line from two Points.  We believe it is more
-   efficient to directly define Line as a structure that requires two
-   distint Points. -/
+   for constructing a Line from two distinct Points.  `line_through`
+   constructs that Line.  It is not a structure holding the two Points,
+   because the same Line passes through many pairs of Points. -/
 
-structure Line : Type where
-  (p₁ p₂ : Point)
-  (ne : p₁ ≠ p₂)
+axiom Line : Type
+
+axiom line_through (p₁ p₂ : Point) (ne : p₁ ≠ p₂) : Line
 
 /- There are two "lies-on" relations.  We specify lies_on_line here as
    a constant.  lies_on_segment is defined later.-/
 
 axiom lies_on_line (p : Point) (l : Line) : Prop
 
-/- I.1, I.2 is implicit in the following axiom. -/
+/- I.1 and I.2: a Line contains two distinct Points exactly when it is
+   the Line through them. -/
 axiom line_exists (p₁ p₂ : Point) (ne : p₁ ≠ p₂) (l : Line) :
-     lies_on_line p₁ l ∧ lies_on_line p₂ l ↔ l = ⟨p₁, p₂, ne⟩
+     lies_on_line p₁ l ∧ lies_on_line p₂ l ↔ l = line_through p₁ p₂ ne
 
 
 -- I.3 (part 1)
--- This axiom is implicit in the definition of Line as a structure.
--- We do not need to formalize this separately.
+axiom two_points_on_line (l : Line) :
+  ∃ (a b : Point), a ≠ b ∧ lies_on_line a l ∧ lies_on_line b l
 -- I.3 (part 2)
 axiom no_line_on_three_points : ∃ (a b c : Point), ¬ ∃ (l : Line),
   (lies_on_line a l) ∧ (lies_on_line b l) ∧ (lies_on_line c l)
@@ -81,7 +82,7 @@ structure Ray : Type where
 
 -- For each Ray, we can define a corresponding Line.
 def line_of_ray (r : Ray) (ne : r.base ≠ r.ext) : Line :=
-  ⟨r.base, r.ext, ne⟩
+  line_through r.base r.ext ne
 
 
 -- An Angle is constructed by specifying three Points.
@@ -136,7 +137,7 @@ axiom B_implies_collinear (a b c : Point) : B a b c → collinear_points a b c
 
 -- II.2
 axiom line_continuity (a c : Point) (ne : a ≠ c) :
-  let l : Line := ⟨a, c, ne⟩
+  let l : Line := line_through a c ne
   ∃ (b : Point), lies_on_line b l ∧ B a b c
 
 -- II.3
@@ -148,7 +149,7 @@ axiom max_one_between (a b c : Point) :
 
 -- Lies-on relation between Point and Segment.
 def lies_on_segment (x : Point) (s : Segment) (ne : s.p₁ ≠ s.p₂) : Prop :=
-  B s.p₁ x s.p₂ ∧ lies_on_line x ⟨s.p₁, s.p₂, ne⟩
+  B s.p₁ x s.p₂ ∧ lies_on_line x (line_through s.p₁ s.p₂ ne)
 
 -- Criterion for two Segments intersecting at a Point.
 def intersect_segment (s₁ s₂ : Segment) (ne1 : s₁.p₁ ≠ s₁.p₂) (ne2 : s₂.p₁ ≠ s₂.p₂) : Prop :=
@@ -189,7 +190,7 @@ def lie_on_opposite_sides (a b : Point) (l : Line) : Prop :=
 def side_of_line (l : Line) (marker : Point) (x : Point) : Prop :=
   lie_on_same_side x marker l
 
--- Define a particular side of a Point `p` on a Line `⟨p, marker, ne⟩`
+-- Define a particular side of a Point `p` on the Line through `p` and `marker`
 -- (using a Point `marker` to mark our choice of side).
 def side_of_point (p marker : Point) (_ne : p ≠ marker) : Set Point :=
   {x : Point | B p marker x ∨ B p x marker}
@@ -197,8 +198,8 @@ def side_of_point (p marker : Point) (_ne : p ≠ marker) : Set Point :=
 -- Interior points of an Angle
 def is_in_interior_of_angle (α : Angle) (p : Point)
     (ne1 : α.base ≠ α.ext₁) (ne2 : α.base ≠ α.ext₂) : Prop :=
-    side_of_line ⟨α.base, α.ext₁, ne1⟩ α.ext₂ p
-  ∧ side_of_line ⟨α.base, α.ext₂, ne2⟩ α.ext₁ p
+    side_of_line (line_through α.base α.ext₁ ne1) α.ext₂ p
+  ∧ side_of_line (line_through α.base α.ext₂ ne2) α.ext₁ p
 
 -- II.4 Pasch's axiom
 -- This can be interpreted as saying "a line that enters a triangle
@@ -220,7 +221,7 @@ axiom segment_copy {a b p marker : Point} : a ≠ b → p ≠ marker → Point
 
 axiom segment_copy' (a b p marker : Point) (ne_a_b : a ≠ b) (ne_p_mark : p ≠ marker) :
   let q : Point :=  segment_copy ne_a_b ne_p_mark
-  let pm : Line := ⟨p, marker, ne_p_mark⟩
+  let pm : Line := line_through p marker ne_p_mark
   lies_on_line q pm ∧ a⬝b ≅ p⬝q
 
 -- III.1 Part 2
@@ -251,15 +252,16 @@ axiom C_segment_add_trans (a b c a' b' c' : Point)
 
 -- III.4 This axiom says that a given angle can be copied over to a
 -- new location (the point base) in a unique manner (unique as long as
--- we keep track of which side of the Line `⟨base, p1⟩` we are on).
--- We keep track of the side using `marker`.
+-- we keep track of which side of the Line through `base` and `p1` we are
+-- on). We keep track of the side using `marker`.
 axiom angle_copy (α : Angle) (base p1 marker : Point) : Point
 
 -- Lean 4 port: the Lean 3 version of this axiom was unfinished and did not type-check:
 --   decidable.by_cases
 --   α ≃ α' ∧ ∀ x : Point, is_in_interior_of_angle α' x ne1
 -- We state only the first half, which did make sense.
--- TODO: say which side of the Line `⟨base, p1⟩` the new Point is on, using `marker`.
+-- TODO: say which side of the Line through `base` and `p1` the new Point is on,
+-- using `marker`.
 axiom angle_copy' (α : Angle) (base p1 marker : Point) (_ne1 : base ≠ p1) :
   let p2 : Point := angle_copy α base p1 marker
   let α' : Angle := ⟨p1, base, p2⟩
@@ -305,8 +307,8 @@ lemma first_congruence (a b c x y z : Point) :
   unfold congruent_triangle
   have ne_b_c : b ≠ c := sorry
   have ne_y_z : y ≠ z := sorry
-  set bc : Line := ⟨b, c, ne_b_c⟩
-  set yz : Line := ⟨y, z, ne_y_z⟩
+  set bc : Line := line_through b c ne_b_c
+  set yz : Line := line_through y z ne_y_z
   have b_on_bc : lies_on_line b bc := sorry
   have c_on_bc : lies_on_line c bc := sorry
   have y_on_yz : lies_on_line y yz := sorry
@@ -343,7 +345,7 @@ axiom parallel_postulate (a : Point) (l : Line) (h : ¬lies_on_line a l) :
 def supplementary_angles (α₁ α₂ : Angle)
   (h₁ : α₁.base ≠ α₁.ext₁) (h₂ : α₂.base ≠ α₂.ext₁) : Prop :=
   α₁.base = α₂.base
-  ∧ (⟨α₁.base, α₁.ext₁, h₁⟩ : Line) = ⟨α₂.base, α₂.ext₁, h₂⟩
+  ∧ line_through α₁.base α₁.ext₁ h₁ = line_through α₂.base α₂.ext₁ h₂
   ∧ collinear_points α₁.base α₁.ext₂ α₂.ext₂
 
 -- LZ,AD : How to define this rigorously when the point can basically be

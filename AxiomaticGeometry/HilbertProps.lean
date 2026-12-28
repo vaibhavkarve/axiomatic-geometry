@@ -57,8 +57,8 @@ lemma single_intersection (l₁ l₂ : Line) :
   by_contra ne
   have line_exists := line_exists x y ne
   -- Lean 4 port: in Lean 3 the proof ended here, because this `sorry` closed the goal and
-  -- the rest was an error. The rest was meant to show `l₁ = ⟨x, y, ne⟩` and
-  -- `l₂ = ⟨x, y, ne⟩`, using a lemma `line_unique` that was never written.
+  -- the rest was an error. The rest was meant to show `l₁ = line_through x y ne` and
+  -- `l₂ = line_through x y ne`, using a lemma `line_unique` that was never written.
   sorry
 
 
@@ -69,9 +69,9 @@ lemma two_lines (p : Point) : ∃ l₁ l₂ : Line,
   by_cases ha : p ≠ a
   · by_cases hb : p ≠ b
     · by_cases hc : p ≠ c
-      · set la : Line := ⟨p, a, ha⟩
-        set lb : Line := ⟨p, b, hb⟩
-        set lc : Line := ⟨p, c, hc⟩
+      · set la : Line := line_through p a ha
+        set lb : Line := line_through p b hb
+        set lc : Line := line_through p c hc
         by_cases hab : la ≠ lb
         · use la
           use lb
