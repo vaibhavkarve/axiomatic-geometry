@@ -385,23 +385,28 @@ def circumference (c : Circle) : Set Point := {x : Point | radius_segment c ≅ 
 ----------------------------------
 -- may be necessary to properly state and prove pythagorean theorem in
 -- Lean).  We start by defining a `measure` on Segments.
-def Measure : Type := Segment → ℝ
--- Next, we define some axioms for working with distance.
-axiom distance_nonzero (μ : Measure) (s : Segment) :
-  s.p₁ ≠ s.p₂ ↔ μ s > 0
-axiom distance_congruent (μ : Measure) (s₁ s₂ : Segment) :
-  s₁ ≅ s₂ ↔ μ s₁ = μ s₂
-axiom distance_between (μ : Measure) (a b c : Point) :
-  B a b c → μ (a⬝b) + μ (b⬝c) = μ (a⬝c)
+-- A `Measure` is a function from Segments to ℝ that satisfies the distance
+-- axioms below. The axioms are part of the structure, so they only apply to
+-- measures and not to every function `Segment → ℝ`.
+structure Measure : Type where
+  length : Segment → ℝ
+  distance_nonzero (s : Segment) : s.p₁ ≠ s.p₂ ↔ length s > 0
+  distance_congruent (s₁ s₂ : Segment) : s₁ ≅ s₂ ↔ length s₁ = length s₂
+  distance_between (a b c : Point) :
+    B a b c → length (a⬝b) + length (b⬝c) = length (a⬝c)
+
+-- Lets us write `μ s` for `μ.length s`.
+instance : CoeFun Measure (fun _ => Segment → ℝ) := ⟨Measure.length⟩
 
 
 -- Theorems that can be proved in "Foundations of geometry" by Borsuk
 -- and Szmielew.
-theorem distance_scale (μ₁ μ₂ : Measure) (s : Segment) :
+theorem distance_scale (μ₁ μ₂ : Measure) (s : Segment) (ne : s.p₁ ≠ s.p₂) :
   ∃ k : ℝ, k > 0 ∧ μ₁ s = k * μ₂ s := by
   sorry
 
-theorem exists_measure (s : Segment) (x : ℝ) : ∃ (μ : Measure), μ s = x := by
+theorem exists_measure (s : Segment) (ne : s.p₁ ≠ s.p₂) (x : ℝ) (pos : x > 0) :
+  ∃ (μ : Measure), μ s = x := by
   sorry
 
 
