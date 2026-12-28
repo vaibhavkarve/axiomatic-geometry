@@ -133,6 +133,8 @@ def collinear_points (a b c : Point) : Prop :=
 -- II.1 (part 1)
 axiom B_symm (a b c : Point) : B a b c → B c b a
 -- II.1 (part 2)
+axiom B_distinct (a b c : Point) : B a b c → a ≠ b ∧ b ≠ c ∧ a ≠ c
+-- II.1 (part 3)
 axiom B_implies_collinear (a b c : Point) : B a b c → collinear_points a b c
 
 -- II.2
@@ -141,8 +143,14 @@ axiom line_continuity (a c : Point) (ne : a ≠ c) :
   ∃ (b : Point), lies_on_line b l ∧ B a b c
 
 -- II.3
-axiom max_one_between (a b c : Point) :
-  collinear_points a b c →  Xor (B a b c) (Xor (B a c b) (B c a b))
+-- Of three distinct collinear Points, exactly one is between the other two.
+-- The first part says at least one is, and the rest say no two are.
+axiom max_one_between (a b c : Point) (ne_ab : a ≠ b) (ne_bc : b ≠ c) (ne_ac : a ≠ c) :
+  collinear_points a b c →
+      (B a b c ∨ B a c b ∨ B c a b)
+    ∧ ¬(B a b c ∧ B a c b)
+    ∧ ¬(B a b c ∧ B c a b)
+    ∧ ¬(B a c b ∧ B c a b)
 
 -- ## Helpful definitions
 -------------------------
@@ -420,7 +428,8 @@ theorem exists_measure (s : Segment) (ne : s.p₁ ≠ s.p₂) (x : ℝ) (pos : x
 -- Using a combo of the version here and Wikipedia :
 -- https://www.math.ust.hk/~mabfchen/Math4221/Hilbert%20Axioms.pdf
 
-axiom Archimedes (s₁ s₂ : Segment) (μ : Measure) :
+axiom Archimedes (s₁ s₂ : Segment) (μ : Measure)
+  (ne₁ : s₁.p₁ ≠ s₁.p₂) (ne₂ : s₂.p₁ ≠ s₂.p₂) :
   ∃ (n : ℕ) (q : Point), μ (s₁.p₁ ⬝ q) = n * μ s₂ ∧ B s₁.p₁ s₁.p₂ q
 
 -- Continuity axiom 2
