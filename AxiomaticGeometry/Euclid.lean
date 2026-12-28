@@ -87,9 +87,13 @@ lemma distinct_swap (a b c : Point) : distinct a b c → distinct b c a := by
 axiom distance_congruent {a b c d : Point} :
   a⬝b ≅ c⬝d ↔ distance a b = distance c d
 
+-- Swapping the end points of a segment gives a congruent segment. The two segments are not
+-- equal: that would make their end points equal.
+lemma segment_symm {p1 p2 : Point} : p1⬝p2 ≅ p2⬝p1 :=
+  distance_congruent.2 (distance_is_symm p1 p2)
+
 -- Missing axiom:
 -----------------
-axiom segment_symm {p1 p2 : Point} : p1⬝p2 = p2⬝p1
 axiom zero_segment {s : Segment} {p : Point} : s ≅ p⬝p → s.p1 = s.p2
 
 

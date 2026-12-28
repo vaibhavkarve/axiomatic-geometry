@@ -50,12 +50,10 @@ theorem construct_equilateral (a b : Point) :
   -- Cleaning up the context.
   dsimp only [circumference, radius_segment, Set.mem_ofPred_eq] at hp₁ hp₂
   constructor <;> dsimp only [sides_of_triangle]
-  · rwa [segment_symm (p1 := b) (p2 := a)] at hp₂
+  · exact cong_trans _ _ _ segment_symm hp₂
   · trans a⬝b
-    · apply cong_symm
-      rwa [segment_symm (p1 := b) (p2 := a)] at hp₂
-    · rw [segment_symm (p1 := c) (p2 := a)]
-      exact hp₁
+    · exact cong_symm _ _ (cong_trans _ _ _ segment_symm hp₂)
+    · exact cong_trans _ _ _ hp₁ segment_symm
 
 
 -- Lemma needed for proposition 2
