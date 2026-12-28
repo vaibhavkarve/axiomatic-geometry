@@ -128,7 +128,7 @@ axiom pasch (u v x y z : Point) :
 -- Defining the axiom schema
 -- Phi and Psi are just some "properties"
 axiom dedekind_cut (φ ψ : Point → Prop) :
-    ∃ (a : Point), ∀ (x y : Point), φ x ∧ ψ y → B a x y
+    (∃ (a : Point), ∀ (x y : Point), φ x ∧ ψ y → B a x y)
   → ∃ (b : Point), ∀ (x y : Point), φ x ∧ ψ y → B x b y
 --  a--------x-------y  (this is the hypothesis)
 --  Then we can find a point b such that
@@ -136,11 +136,11 @@ axiom dedekind_cut (φ ψ : Point → Prop) :
 
 -- This means our geometry has more than 1 dimension
 axiom plane_geom1 : ∃ (a b c : Point),
-  (¬ B a b c) ∧ (¬ B b a a) ∧ (¬ B c a b)
+  (¬ B a b c) ∧ (¬ B b c a) ∧ (¬ B c a b)
 
 -- This means our geometry has less than 3 dimensions
 axiom plane_geom2 (u v x y z : Point) :
-  (x⬝u ≅ x⬝v) → (y⬝u ≅ z⬝v) → (z⬝u ≅ z⬝v) → (u ≠ v)
+  (x⬝u ≅ x⬝v) → (y⬝u ≅ y⬝v) → (z⬝u ≅ z⬝v) → (u ≠ v)
   → (B x y z) ∨ (B y z x) ∨ (B z x y)
 
 
