@@ -175,11 +175,6 @@ def intersect_line_segment (l : Line) (s : Segment) (ne : s.p₁ ≠ s.p₂) : P
 def segment_of_line (s : Segment) (l : Line) : Prop :=
   lies_on_line s.p₁ l ∧ lies_on_line s.p₂ l
 
--- Condition for two segments to have only one point in common.  We
--- can think of these segments as being end-to-end (forming an angle).
-def segments_hinge (s₁ s₂ : Segment) (ne₁ : s₁.p₁ ≠ s₁.p₂) (ne₂ : s₂.p₁ ≠ s₂.p₂) : Prop :=
-  ∀ x : Point, lies_on_segment x s₁ ne₁ ∧ lies_on_segment x s₂ ne₂ → x = s₁.p₂ ∧ x = s₂.p₁
-
 -- Dinifinition of parallel Lines.
 def parallel_lines (l₁ l₂ : Line) : Prop :=
   ¬∃ (a : Point), lies_on_line a l₁ ∧ lies_on_line a l₂
@@ -248,11 +243,11 @@ lemma C_segment_refl (a b : Point) : a⬝b ≅ a⬝b := by
 
 
 
--- III.3
-axiom C_segment_add_trans (a b c a' b' c' : Point)
-  (ne_ab : a ≠ b) (ne_bc : b ≠ c) (ne_a'b' : a' ≠ b') (ne_b'c' : b' ≠ c') :
-     segments_hinge (a⬝b) (b⬝c) ne_ab ne_bc
-  → segments_hinge (a'⬝b') (b'⬝c') ne_a'b' ne_b'c'
+-- III.3 Segments can be added. `B a b c` says that `b⬝c` continues `a⬝b`
+-- along the same Line, and that they share no Point other than `b`.
+axiom C_segment_add_trans (a b c a' b' c' : Point) :
+     B a b c
+  → B a' b' c'
   → a⬝b ≅ a'⬝b'
   → b⬝c ≅ b'⬝c'
   → a⬝c ≅ a'⬝c'
