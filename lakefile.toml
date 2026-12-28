@@ -17,3 +17,7 @@ git = "https://github.com/leanprover-community/mathlib4"
 
 [[lean_lib]]
 name = "AxiomaticGeometry"
+
+[[lean_lib]]
+name = "ConsistencyCheck"
+globs = ["ConsistencyCheck.+"]

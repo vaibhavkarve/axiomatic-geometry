@@ -25,3 +25,5 @@ jobs:
         with:
           build: true
           mk_all-check: true
+      # Checks that each set of axioms has a model.
+      - run: lake build ConsistencyCheck
