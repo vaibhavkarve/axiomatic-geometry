@@ -483,6 +483,35 @@ theorem parallel_postulate (a : Point) (l : Line) (h : ¬ lies_on_line a l) :
     simp [cross]; ring
   rw [this, hx, hx', sub_zero]
 
+/-- Two Lines with different directions meet. -/
+lemma meet (o d p e : Point) (h : cross d e ≠ 0) :
+    ∃ x : Point, cross d (x - o) = 0 ∧ cross e (x - p) = 0 := by
+  refine ⟨o + (cross (p - o) e / cross d e) • d, by simp [cross]; ring, ?_⟩
+  have key : ∀ t : ℝ, cross e (o + t • d - p) = cross (p - o) e - t * cross d e := by
+    intro t; simp [cross]; ring
+  rw [key, div_mul_cancel₀ _ h, sub_self]
+
+theorem parallel_unique (a : Point) (l : Line) (h : ¬ lies_on_line a l) (l' : Line) :
+    parallel_lines l l' → lies_on_line a l' → l' = mk_parallel a l h := by
+  intro par ha
+  have hd := (line_eq l).1
+  have ne : a ≠ a + direction l := fun e => hd (left_eq_add.1 e)
+  refine (line_exists a (a + direction l) ne l').1 ⟨ha, ?_⟩
+  have same : cross (direction l) (direction l') = 0 := by
+    by_contra hc
+    obtain ⟨x, hx, hx'⟩ := meet (origin l) _ (origin l') _ hc
+    refine par ⟨x, ?_, ?_⟩
+    · unfold lies_on_line; rw [(line_eq l).2]; exact hx
+    · unfold lies_on_line; rw [(line_eq l').2]; exact hx'
+  unfold lies_on_line at ha ⊢
+  rw [(line_eq l').2] at ha ⊢
+  change cross (direction l') (a - origin l') = 0 at ha
+  change cross (direction l') (a + direction l - origin l') = 0
+  have split : cross (direction l') (a + direction l - origin l')
+      = cross (direction l') (a - origin l') - cross (direction l) (direction l') := by
+    simp [cross]; ring
+  rw [split, ha, same, sub_zero]
+
 /-! ## Continuity -/
 
 theorem Archimedes (s₁ s₂ : Segment) (μ : Measure)
