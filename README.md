@@ -28,6 +28,12 @@ This is a work in progress, and many of the proofs are still `sorry`.
 Comments that start with `Lean 4 port:` mark the places where the original Lean 3 code did not
 compile and had to be changed.
 
+## Consistency checks ##
+
+The `ConsistencyCheck` folder shows that sets of axioms do not contradict each other, by proving
+them for a model (for Hilbert's, the plane `ℝ × ℝ`). `#check_model` fails if an axiom is added or
+changed without updating the model. CI runs these checks with `lake build ConsistencyCheck`.
+
 ## Building ##
 
 Install [Lean](https://lean-lang.org/install/), then run these in the project folder:

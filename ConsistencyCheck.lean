@@ -1,2 +1,4 @@
 import ConsistencyCheck.Check
+import ConsistencyCheck.Copy
 import ConsistencyCheck.Euclid
+import ConsistencyCheck.Hilbert
