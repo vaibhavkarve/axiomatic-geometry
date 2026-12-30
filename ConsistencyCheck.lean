@@ -1,0 +1,2 @@
+import ConsistencyCheck.Check
+import ConsistencyCheck.Euclid
