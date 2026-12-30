@@ -1,2 +1,3 @@
 import ConsistencyCheck.Check
+import ConsistencyCheck.Euclid
 import ConsistencyCheck.Tarski
