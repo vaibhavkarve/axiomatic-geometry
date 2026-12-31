@@ -337,6 +337,10 @@ axiom parallel_postulate (a : Point) (l : Line) (h : ¬lies_on_line a l) :
   let l' : Line := mk_parallel a l h
   parallel_lines l l' ∧ lies_on_line a l'
 
+-- It is the only such Line. Without this, the hyperbolic plane would satisfy the axioms too.
+axiom parallel_unique (a : Point) (l : Line) (h : ¬lies_on_line a l) (l' : Line) :
+  parallel_lines l l' → lies_on_line a l' → l' = mk_parallel a l h
+
 -- # V. Angles
 --------------
 -- Two angles having the same vertex and one side in common, whilethe
