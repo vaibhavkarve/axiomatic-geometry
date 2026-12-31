@@ -28,6 +28,12 @@ This is a work in progress, and many of the proofs are still `sorry`.
 Comments that start with `Lean 4 port:` mark the places where the original Lean 3 code did not
 compile and had to be changed.
 
+## Sources ##
+
+[docs/axioms-and-sources.md](docs/axioms-and-sources.md) compares the axioms with the published
+ones and records every known difference and correction, with the reason. Update it when you change
+an axiom.
+
 ## Consistency checks ##
 
 The `ConsistencyCheck` folder shows that sets of axioms do not contradict each other, by proving
